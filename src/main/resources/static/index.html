@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+</head>
+
+<body class="bg-slate-900 h-screen flex flex-col font-sans">
+
+<header class="bg-emerald-800 text-white p-4 shadow-lg flex justify-between items-center">
+<div class="flex items-center gap-3">
+
+<div class="bg-emerald-100 p-2 rounded-full text-emerald-800">
+<i class="fa-solid fa-cricket-bat-ball"></i>
+</div>
+
+<h1 class="text-xl font-bold tracking-tight">Cricket Chatbot</h1>
+
+</div>
+
+<div class="text-xs bg-emerald-700 px-3 py-1 rounded-full animate-pulse">
+Live Cricket Bot
+</div>
+
+</header>
+
+
+<!-- Chat Messages -->
+
+<main id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-slate-900 to-emerald-950">
+
+<div class="flex items-end gap-2 max-w-[80%]">
+
+<div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs">
+🏏
+</div>
+
+<div class="bg-slate-800 text-slate-100 p-3 rounded-2xl rounded-bl-none shadow-md border border-slate-700">
+Hello! Ask me anything about cricket players, world cups or records.
+</div>
+
+</div>
+
+</main>
+
+
+<!-- Suggestion Buttons -->
+
+<div class="px-4 py-2 flex gap-2 overflow-x-auto bg-transparent">
+
+<button onclick="quickQuestion('who is virat kohli')" 
+class="whitespace-nowrap bg-slate-800 text-emerald-400 border border-emerald-500/30 px-4 py-1.5 rounded-full text-sm hover:bg-emerald-900 transition">
+Virat Kohli
+</button>
+
+<button onclick="quickQuestion('who is rohit sharma')" 
+class="whitespace-nowrap bg-slate-800 text-emerald-400 border border-emerald-500/30 px-4 py-1.5 rounded-full text-sm hover:bg-emerald-900 transition">
+Rohit Sharma
+</button>
+
+<button onclick="quickQuestion('who won world cup 2011')" 
+class="whitespace-nowrap bg-slate-800 text-emerald-400 border border-emerald-500/30 px-4 py-1.5 rounded-full text-sm hover:bg-emerald-900 transition">
+World Cup 2011
+</button>
+
+</div>
+
+
+<!-- Input Area -->
+
+<footer class="p-4 bg-slate-900">
+
+<div class="max-w-4xl mx-auto relative flex items-center">
+
+<input id="message"
+type="text"
+placeholder="Ask about cricket..."
+class="w-full bg-slate-800 border border-slate-700 text-white pl-5 pr-14 py-4 rounded-3xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+<button onclick="sendMessage()"
+class="absolute right-2 p-3 bg-emerald-500 hover:bg-emerald-400 text-slate-900 rounded-full">
+
+<i class="fa-solid fa-paper-plane"></i>
+
+</button>
+
+</div>
+
+</footer>
+
+
+<script>
+
+function sendMessage(){
+
+let message=document.getElementById("message").value;
+
+if(message==="") return;
+
+let chatBox=document.getElementById("chatBox");
+
+
+chatBox.innerHTML+=`
+
+<div class="flex items-end gap-2 flex-row-reverse max-w-[80%] ml-auto">
+
+<div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs">
+ME
+</div>
+
+<div class="bg-blue-700 text-white p-3 rounded-2xl rounded-br-none shadow-md">
+${message}
+</div>
+
+</div>
+`;
+
+
+fetch("/chat?message="+encodeURIComponent(message))
+.then(response=>response.text())
+.then(data=>{
+
+chatBox.innerHTML+=`
+
+<div class="flex items-end gap-2 max-w-[80%]">
+
+<div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs">
+🏏
+</div>
+
+<div class="bg-slate-800 text-slate-100 p-3 rounded-2xl rounded-bl-none shadow-md border border-slate-700">
+${data}
+</div>
+
+</div>
+`;
+
+chatBox.scrollTop=chatBox.scrollHeight;
+
+});
+
+document.getElementById("message").value="";
+
+}
+
+
+function quickQuestion(q){
+
+document.getElementById("message").value=q;
+
+sendMessage();
+
+}
+
+
+document.getElementById("message").addEventListener("keypress",function(event){
+
+if(event.key==="Enter"){
+
+sendMessage();
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
